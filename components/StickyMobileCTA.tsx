@@ -16,11 +16,11 @@ export default function StickyMobileCTA() {
         ? hero.offsetTop + hero.offsetHeight
         : window.innerHeight * 0.7;
 
-      const nearForm = contact
+      const nearContact = contact
         ? contact.getBoundingClientRect().top < window.innerHeight * 0.5
         : false;
 
-      setVisible(scrollY > heroBottom * 0.6 && !nearForm);
+      setVisible(scrollY > heroBottom * 0.6 && !nearContact);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });

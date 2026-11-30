@@ -9,7 +9,7 @@ import BeforeAfter from "@/components/BeforeAfter";
 import Pricing from "@/components/Pricing";
 import Reviews from "@/components/Reviews";
 import FAQ from "@/components/FAQ";
-import ContactForm from "@/components/ContactForm";
+import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
 
@@ -30,7 +30,7 @@ export default function Home() {
         <Pricing />
         <Reviews />
         <FAQ />
-        <ContactForm />
+        <ContactSection />
       </main>
       <Footer />
       <StickyMobileCTA />

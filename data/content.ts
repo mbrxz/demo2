@@ -4,10 +4,9 @@ export const brand = {
   tagline: "Ваша кожа заслуживает лучшего",
   description:
     "Косметолог с 8-летним опытом. Работаю только с сертифицированными препаратами и даю результат, который говорит сам за себя.",
-  phone: "+7 (999) 228-19-17",
+  phone: "+7 (000) 000-00-00",
   telegram: "@eclat_beauty1",
   bookingUrl: "https://t.me/mbrxz_bot?start=site",
-  whatsapp: "+79992281917",
   email: "info@eclat-beauty.ru",
   address: "Москва, ул. Петровка, 20, офис 305",
   instagram: "eclat_beauty_msk",

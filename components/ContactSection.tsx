@@ -1,9 +1,8 @@
 import { brand } from "@/data/content";
 
 const contactDetails = [
-  { label: "Телефон", value: brand.phone, href: `tel:${brand.phone.replace(/[^+\d]/g, "")}` },
+  { label: "Телефон", value: brand.phone },
   { label: "Telegram", value: brand.telegram, href: `https://t.me/${brand.telegram.slice(1)}` },
-  { label: "WhatsApp", value: brand.whatsapp, href: `https://wa.me/${brand.whatsapp.replace(/\D/g, "")}` },
   { label: "Email", value: brand.email, href: `mailto:${brand.email}` },
   { label: "Адрес", value: brand.address },
 ];

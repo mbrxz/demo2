@@ -22,25 +22,6 @@ const TelegramIcon = () => (
   </svg>
 );
 
-const WhatsAppIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-label="WhatsApp">
-    <path
-      d="M12 2C6.48 2 2 6.48 2 12C2 13.85 2.5 15.58 3.38 17.06L2 22L7.1 20.64C8.54 21.49 10.21 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M9 10C9 10 8.5 12.5 10.5 14C11.8 15 14 14.5 14 14.5"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
 const InstagramIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-label="Instagram">
     <rect
@@ -88,11 +69,6 @@ const socialLinks = [
     label: "Telegram",
   },
   {
-    icon: <WhatsAppIcon />,
-    href: `https://wa.me/${brand.whatsapp}`,
-    label: "WhatsApp",
-  },
-  {
     icon: <InstagramIcon />,
     href: `https://instagram.com/${brand.instagram}`,
     label: "Instagram",
@@ -100,16 +76,10 @@ const socialLinks = [
 ];
 
 const contactLinks = [
-  { icon: <PhoneIcon />, href: `tel:${brand.phone.replace(/\D/g, "")}`, label: brand.phone },
   {
     icon: <TelegramIcon />,
     href: `https://t.me/${brand.telegram.replace("@", "")}`,
     label: brand.telegram,
-  },
-  {
-    icon: <WhatsAppIcon />,
-    href: `https://wa.me/${brand.whatsapp}`,
-    label: "WhatsApp",
   },
   {
     icon: <EmailIcon />,
@@ -182,6 +152,7 @@ export default function Footer() {
               Контакты
             </div>
 
+            <span className="flex items-center gap-2.5 text-[14px] text-[#7A7A7A]"><PhoneIcon />{brand.phone}</span>
             {contactLinks.map((c) => (
               <a
                 key={c.label}

@@ -1,39 +1,62 @@
-import Navbar from "@/components/Navbar";
+"use client";
+import { useState, useRef, useEffect } from "react";
 import Hero from "@/components/Hero";
-import TrustBar from "@/components/TrustBar";
-import AboutSpecialist from "@/components/AboutSpecialist";
 import Services from "@/components/Services";
-import Benefits from "@/components/Benefits";
-import CTABlock from "@/components/CTABlock";
+import AboutSpecialist from "@/components/AboutSpecialist";
 import BeforeAfter from "@/components/BeforeAfter";
-import Pricing from "@/components/Pricing";
 import Reviews from "@/components/Reviews";
 import FAQ from "@/components/FAQ";
-import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
-import StickyMobileCTA from "@/components/StickyMobileCTA";
+import Booking from "@/components/Booking";
+import { consultation } from "@/data/content";
 
 export default function Home() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [visit, setVisit] = useState<{ title: string; key: number }>({
+    title: consultation.title,
+    key: 0,
+  });
+  const [tab, setTab] = useState("single");
+  function book(title = consultation.title) {
+    setVisit((v) => ({ title, key: v.key + 1 }));
+  }
+  useEffect(() => {
+    if (visit.key && !dialog.current?.open) dialog.current?.showModal();
+  }, [visit]);
+  function showPackages() {
+    setTab("packs");
+    document.getElementById("services")?.scrollIntoView();
+  }
+  useEffect(() => {
+    function handleSection() {
+      if (location.hash === "#pricing") showPackages();
+      if (location.hash === "#first-visit") {
+        const first = document.getElementById(
+          "first-visit",
+        ) as HTMLDetailsElement | null;
+        if (first) first.open = true;
+      }
+    }
+    handleSection();
+    window.addEventListener("hashchange", handleSection);
+    return () => window.removeEventListener("hashchange", handleSection);
+  }, []);
   return (
     <>
-      <Navbar />
       <main>
-        <div id="hero-section">
-          <Hero />
-        </div>
-        <TrustBar />
+        <span className="alias" id="hero-section" />
+        <Hero book={book} showPackages={showPackages} />
+        <span className="alias" id="pricing" />
+        <Services book={book} tab={tab} setTab={setTab} />
         <AboutSpecialist />
-        <Services />
-        <Benefits />
-        <CTABlock />
         <BeforeAfter />
-        <Pricing />
         <Reviews />
         <FAQ />
-        <ContactSection />
       </main>
-      <Footer />
-      <StickyMobileCTA />
+      <div id="contact">
+        <Footer book={() => book()} />
+      </div>
+      <Booking key={visit.key} dialog={dialog} initial={visit.title} />
     </>
   );
 }

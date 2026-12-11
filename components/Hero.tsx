@@ -1,193 +1,154 @@
-"use client";
-
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { hero, brand } from "@/data/content";
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: (i: number = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.72, delay: i * 0.13, ease: [0.4, 0, 0.2, 1] as const },
-  }),
-};
-
-export default function Hero() {
+import Navbar from "./Navbar";
+import { Arrow, Flower, Turns } from "./UI";
+import { single, brand } from "@/data/content";
+const slides = [
+  {
+    image: "skin",
+    title: "Бережный уход",
+    end: "за кожей лица",
+    info: "На бесплатной консультации оценим состояние кожи и подберём подходящие процедуры.",
+    label: "Записаться на консультацию",
+  },
+  {
+    image: "care",
+    title: "Уходовые",
+    end: "процедуры",
+    info:
+      "Увлажнение, питание и восстановление. Подберём уход на встрече. " +
+      single[2].price.replace("от", "От") +
+      ".",
+    label: "Записаться на уход",
+  },
+  {
+    image: "serum",
+    title: "Комплексный",
+    end: "уход",
+    info: "От диагностики до завершающего ухода с SPF. Посмотрите состав и стоимость комплексов.",
+    label: "Выбрать комплекс",
+  },
+];
+export default function Hero({
+  book,
+  showPackages,
+}: {
+  book: (title?: string) => void;
+  showPackages: () => void;
+}) {
+  const [index, setIndex] = useState(0);
+  const [open, setOpen] = useState(false);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const current = slides[index];
+  function move(delta: number) {
+    setIndex((i) => (i + delta + slides.length) % slides.length);
+  }
+  useEffect(() => {
+    if (!open) return;
+    function close(event: MouseEvent) {
+      if (
+        event.target instanceof Element &&
+        !event.target.closest("#menuToggle")
+      )
+        setOpen(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        document.getElementById("menuToggle")?.focus();
+      }
+    }
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
   return (
-    <section className="relative bg-[#FAF8F5] overflow-hidden lg:min-h-screen">
-
-      {/* ── Mobile: photo at top ─────────────────────────────── */}
-      <div
-        className="lg:hidden relative w-full overflow-hidden"
-        style={{ height: "min(85vw, 420px)", marginTop: "60px" }}
-      >
-        <Image
-          src="/photo make.png"
-          alt="Елена Романова"
-          fill
-          className="object-cover object-top"
-          priority
-        />
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(to bottom, rgba(250,248,245,0.08) 0%, transparent 20%, transparent 50%, rgba(250,248,245,0.45) 75%, #FAF8F5 100%)",
-          }}
-        />
+    <section
+      id="home"
+      className={open ? "hero opened" : "hero"}
+      onTouchStart={(e) => {
+        const t = e.touches[0];
+        touch.current = { x: t.clientX, y: t.clientY };
+      }}
+      onTouchEnd={(e) => {
+        if (!touch.current || open) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touch.current.x,
+          dy = t.clientY - touch.current.y;
+        touch.current = null;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy))
+          move(dx < 0 ? 1 : -1);
+      }}
+    >
+      <div className="frames">
+        {slides.map(({ image }, i) => (
+          <Image
+            key={image}
+            alt=""
+            fill
+            unoptimized
+            loading="eager"
+            fetchPriority={i === 0 ? "high" : "low"}
+            className={index === i ? "current" : ""}
+            src={"/beauty/" + image + ".webp"}
+          />
+        ))}
       </div>
-
-      {/* ── Desktop: photo fills right 55% to viewport edge ─── */}
-      <motion.div
-        className="hidden lg:block absolute top-0 right-0 bottom-0"
-        style={{ left: "45%" }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.1, ease: [0.4, 0, 0.2, 1] as const }}
-      >
-        <Image
-          src="/photo make.png"
-          alt="Елена Романова — косметолог-эстетист"
-          fill
-          className="object-cover object-top"
-          priority
-        />
-        {/* Blend from cream into photo */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(to right, #FAF8F5 0%, rgba(250,248,245,0.6) 10%, transparent 22%)",
-          }}
-        />
-
-        {/* Specialist name badge */}
-        <motion.div
-          className="absolute bottom-10 left-7"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.8, ease: [0.4, 0, 0.2, 1] as const }}
-          style={{
-            background: "rgba(250, 248, 245, 0.92)",
-            backdropFilter: "blur(24px)",
-            WebkitBackdropFilter: "blur(24px)",
-            border: "1px solid rgba(201, 168, 130, 0.25)",
-            boxShadow: "0 16px 48px rgba(44, 44, 44, 0.10)",
-            padding: "22px 28px",
-          }}
+      <Navbar open={open} toggle={() => setOpen(!open)} book={() => book()} />
+      <div className="lead">
+        <a className="author" href="#about">
+          <Flower />
+          Косметолог {brand.name}
+        </a>
+        <div aria-live="polite" className="phrase" key={index}>
+          <h1>
+            {current.title}
+            <br />
+            <em>{current.end}</em>
+          </h1>
+          <p>{current.info}</p>
+        </div>
+        <button
+          className="pill light"
+          id="mainCTA"
+          onClick={() =>
+            index === 2
+              ? showPackages()
+              : book(index === 1 ? single[2].title : undefined)
+          }
         >
-          <div
-            className="text-[20px] font-light text-[#2C2C2C] leading-snug mb-1"
-            style={{ fontFamily: "var(--font-cormorant), Georgia, serif" }}
+          <span>{current.label}</span>
+          <Arrow />
+        </button>
+      </div>
+      <div className="heroBase">
+        <a href="#contacts" className="address">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            fill="none"
+            strokeWidth="1.5"
           >
-            {brand.name}
-          </div>
-          <div className="text-[11px] tracking-[0.22em] text-[#9E9E9E] font-light uppercase mb-3">
-            Косметолог-эстетист
-          </div>
-          <div className="w-full h-px bg-gradient-to-r from-[#C9A882] to-transparent mb-3" />
-          <div className="flex items-center gap-2">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <circle cx="6" cy="6" r="5" stroke="#C9A882" strokeWidth="0.8"/>
-              <circle cx="6" cy="6" r="2" fill="#C9A882"/>
-            </svg>
-            <span className="text-[10px] tracking-[0.18em] text-[#C9A882] font-light uppercase">
-              Медицинское образование
-            </span>
-          </div>
-        </motion.div>
-      </motion.div>
-
-      {/* ── Content column (45% on desktop) ─────────────────── */}
-      <div className="relative lg:min-h-screen lg:flex lg:flex-col lg:justify-center">
-        <div className="w-full lg:w-[45%] px-6 sm:px-10 xl:px-20 pt-8 pb-16 lg:pt-36 lg:pb-24">
-
-          {/* Studio eyebrow */}
-          <motion.div
-            className="flex items-center gap-3 mb-6 sm:mb-10"
-            custom={0}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-          >
-            <div className="w-6 h-px bg-[#C9A882]" />
-            <span className="text-[10px] tracking-[0.32em] text-[#C9A882] uppercase font-light">
-              {brand.studio}
-            </span>
-          </motion.div>
-
-          {/* Main heading — primary visual element */}
-          <motion.h1
-            className="font-light text-[#2C2C2C] leading-[0.92] mb-8 text-[clamp(34px,9vw,64px)] lg:text-[clamp(64px,6.4vw,92px)]"
-            style={{
-              fontFamily: "var(--font-cormorant), Georgia, serif",
-            }}
-            custom={1}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-          >
-            {hero.heading.split("\n").map((line, i) => (
-              <span key={i} className="block">
-                {i === 1 ? <em className="italic font-light">{line}</em> : line}
-              </span>
-            ))}
-          </motion.h1>
-
-          {/* Subheading — larger and more readable */}
-          <motion.p
-            className="text-[17px] leading-[1.8] text-[#6B6B6B] font-light max-w-[340px] mb-10"
-            custom={2}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-          >
-            {hero.subheading}
-          </motion.p>
-
-          {/* CTA button */}
-          <motion.div custom={3} initial="hidden" animate="visible" variants={fadeUp}>
-            <motion.a
-              href="#contact"
-              className="inline-flex items-center gap-3 px-10 py-[18px] bg-[#2C2C2C] text-[#FAF8F5] text-[11px] tracking-[0.2em] uppercase font-light transition-colors duration-200 hover:bg-[#1a1a1a]"
-              whileHover={{ y: -3, boxShadow: "0 12px 36px rgba(44,44,44,0.18)" }}
-              transition={{ duration: 0.25 }}
-            >
-              {hero.ctaPrimary}
-              <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
-                <path
-                  d="M9 1l4 4-4 4M1 5h12"
-                  stroke="#C9A882"
-                  strokeWidth="1.1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </motion.a>
-          </motion.div>
-
-          {/* Trust bar */}
-          <motion.div
-            className="mt-9 pt-8 border-t border-[#EDE8E0]"
-            custom={4}
-            initial="hidden"
-            animate="visible"
-            variants={fadeUp}
-          >
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-[#C9A882] text-[13px] tracking-wide">★★★★★</span>
-              <span className="text-[13px] text-[#6B6B6B] font-light">120+ отзывов клиентов</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              {["8+ лет практики", "1200+ процедур", "Индивидуальный подход"].map((item, i) => (
-                <span key={i} className="flex items-center gap-4">
-                  <span className="text-[12px] text-[#9E9E9E] font-light tracking-wide">{item}</span>
-                  {i < 2 && <span className="text-[#EDE8E0] text-[10px] select-none">·</span>}
-                </span>
-              ))}
-            </div>
-          </motion.div>
+            <circle cx="12" cy="10" r="3" />
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+          </svg>
+          Москва, ул. Петровка, 20
+        </a>
+        <a href="#services" className="down" aria-label="К услугам и ценам">
+          <Arrow />
+        </a>
+        <div className="slider">
+          <span id="num">0{index + 1}</span>
+          <span
+            className="meter"
+            style={{ "--n": index * 100 + "%" } as React.CSSProperties}
+          />
+          <span>03</span>
+          <Turns id="slides" onMove={move} />
         </div>
       </div>
     </section>
